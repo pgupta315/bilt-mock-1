@@ -1,0 +1,33 @@
+# Backend Engineering Exercise — Mock 1
+
+Original practice material inspired by public candidate descriptions, not an official Bilt assessment. Java 17+, Quarkus, Maven, H2, JDBC and JUnit 5. No external database or Docker is required locally.
+
+## Setup (15 minutes, before opening the exercise)
+
+1. Install Java 17 or 21 and Maven 3.9+ (or use a private GitHub repository with the included devcontainer in Codespaces). Confirm `java -version` and `mvn -version`.
+2. In the project root run `mvn -q -DskipTests test-compile` to download dependencies and compile without running tests. The first run requires access to Maven Central.
+3. Optionally run `mvn quarkus:dev` and use `GET /rewards/users/demo` to confirm the application responds. Stop the dev server before the timed exercise.
+4. Set up Claude Code separately for Part 2; disable agentic tools and AI inline completions in Part 1. Start a fresh git repository/commit if you want to inspect your final diff.
+
+Do not open `PART1.md` or inspect the code/tests until the 30-minute timer starts. Part 2 is delivered separately. No solution is included.
+
+## Handy commands
+
+```sh
+mvn test
+mvn -Dtest=CsvParserTest test
+mvn -Dtest=RewardCalculatorTest test
+mvn -Dtest=RewardRepositoryTest test
+mvn -Dtest=TransactionImportTest test
+mvn quarkus:dev
+```
+
+When running the dev server, you can import the sample file and query rewards:
+
+```sh
+curl -s -X POST http://localhost:8080/rewards/import \
+  -H 'Content-Type: text/plain' --data-binary @data/transactions.csv
+curl -s http://localhost:8080/rewards/users/U100
+```
+
+The in-memory database resets when the JVM stops. Tests reset their own tables. No secrets or real financial data are included.

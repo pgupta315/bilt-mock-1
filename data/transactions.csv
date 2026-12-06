@@ -1,0 +1,6 @@
+transaction_id,user_id,amount,merchant_id
+T101,U100,19.99,M10
+T102,U100,30.00,M20
+T103,U100,10.75,M99
+T104,U200,8.25,M30
+T105,U200,12.50,
