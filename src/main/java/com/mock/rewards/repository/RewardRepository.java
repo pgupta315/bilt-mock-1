@@ -34,7 +34,7 @@ public class RewardRepository {
         String sql = """
                 SELECT t.transaction_id, t.user_id, t.amount, t.merchant_id, m.category
                 FROM transactions t
-                JOIN merchants m ON m.merchant_id = t.merchant_id
+                LEFT JOIN merchants m ON m.merchant_id = t.merchant_id
                 WHERE NOT EXISTS (
                     SELECT 1 FROM rewards r WHERE r.transaction_id = t.transaction_id
                 )

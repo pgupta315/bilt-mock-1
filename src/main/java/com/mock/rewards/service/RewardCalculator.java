@@ -8,7 +8,7 @@ import java.math.RoundingMode;
 public class RewardCalculator {
     public long points(BigDecimal amount, String category) {
         int multiplier = switch (category == null ? "UNKNOWN" : category) {
-            case "DINING" -> 2;
+            case "DINING" -> 3;
             case "TRAVEL" -> 2;
             default -> 1;
         };
