@@ -23,7 +23,7 @@ class RewardRepositoryTest {
             repository.insertTransaction(c, new Transaction("T2", "U1", new BigDecimal("2.00"), "M99"));
             repository.insertTransaction(c, new Transaction("T3", "U1", new BigDecimal("3.00"), null));
             var rows = repository.findPendingTransactions(c);
-            assertEquals(1, rows.size());
+            assertEquals(3, rows.size());
             assertEquals("DINING", rows.get(0).category());
             assertNull(rows.get(1).category());
             assertNull(rows.get(2).category());

@@ -18,6 +18,10 @@ public class CsvParser {
         }
         List<Transaction> result = new ArrayList<>();
         for (int i = 1; i < lines.length; i++) {
+            // Skip blank rows on csv
+            if (lines[i].isBlank()) {
+                continue;
+            }
             String[] fields = lines[i].split(",", -1);
             if (fields.length != 4) {
                 throw new IllegalArgumentException("Invalid CSV row " + (i + 1));
