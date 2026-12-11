@@ -31,3 +31,26 @@ curl -s http://localhost:8080/rewards/users/U100
 ```
 
 The in-memory database resets when the JVM stops. Tests reset their own tables. No secrets or real financial data are included.
+
+## Manage promotion schedules
+
+In Quarkus dev mode, use HTTP Basic authentication with `promo-admin:local-admin` to manage
+promotions and `promo-reader:local-reader` for read-only access. These demonstration accounts
+are enabled only in the dev and test profiles. They are unsuitable for production use.
+
+For example, start a dining promotion immediately with a scheduled end:
+
+```sh
+curl -i -u promo-admin:local-admin -X POST http://localhost:8080/rewards/promotions \
+  -H 'Content-Type: application/json' \
+  -d '{"category":"DINING","multiplier":5,"endsAt":"2099-07-01T00:00:00Z"}'
+```
+
+- List with `GET /rewards/promotions`, optionally filtered by `?category=DINING`.
+  Read a single rule with `GET /rewards/promotions/{id}`.
+- Supply `startsAt` to schedule a future start. Omit `endsAt` for an open-ended rule.
+  Use ISO-8601 timestamps with UTC offsets. Windows include their start and exclude their end.
+  Requests that would overlap another promotion for the same category return HTTP 409.
+- Use `PATCH /rewards/promotions/{id}` to edit a scheduled rule. Send `"endsAt": null`
+  to clear its end. For an active rule, supply an earlier end or send `{"endNow":true}`.
+  Started rules remain in history. Use `DELETE /rewards/promotions/{id}` for future rules.
