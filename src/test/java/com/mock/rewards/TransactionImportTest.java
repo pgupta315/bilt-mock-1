@@ -34,4 +34,23 @@ class TransactionImportTest {
     @Test void unknownUserHasZeroPoints() {
         given().when().get("/rewards/users/nobody").then().statusCode(200).body("points", is(0));
     }
+
+    @Test void importsUsingUpdatedBaseRates() throws Exception {
+        try (var connection = ds.getConnection(); var statement = connection.createStatement()) {
+            try {
+                statement.executeUpdate("UPDATE reward_base_rates SET multiplier = 5 WHERE category = 'DINING'");
+                statement.executeUpdate("UPDATE reward_base_rates SET multiplier = 2 WHERE category = 'OTHER'");
+
+                String csv = header + "T1,diner,10.75,M10\nT2,unknown,10.75,M99\nT3,unknown,10.75,\n";
+                given().contentType("text/plain").body(csv)
+                        .when().post("/rewards/import")
+                        .then().statusCode(200).body("rewarded", is(3));
+                given().when().get("/rewards/users/diner").then().statusCode(200).body("points", is(53));
+                given().when().get("/rewards/users/unknown").then().statusCode(200).body("points", is(42));
+            } finally {
+                statement.executeUpdate("UPDATE reward_base_rates SET multiplier = 3 WHERE category = 'DINING'");
+                statement.executeUpdate("UPDATE reward_base_rates SET multiplier = 1 WHERE category = 'OTHER'");
+            }
+        }
+    }
 }

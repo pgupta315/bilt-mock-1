@@ -7,6 +7,7 @@ import jakarta.inject.Inject;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 
 @ApplicationScoped
 public class TransactionService {
@@ -21,8 +22,11 @@ public class TransactionService {
             try {
                 for (Transaction t : transactions) repository.insertTransaction(c, t);
                 List<CategorizedTransaction> pending = repository.findPendingTransactions(c);
+                Map<String, Integer> baseRates = repository.baseRates(c);
+                int fallbackMultiplier = baseRates.get("OTHER");
                 for (CategorizedTransaction item : pending) {
-                    long points = calculator.points(item.transaction().amount(), item.category());
+                    int multiplier = baseRates.getOrDefault(item.category(), fallbackMultiplier);
+                    long points = calculator.points(item.transaction().amount(), multiplier);
                     repository.insertReward(c, item.transaction(), points);
                 }
                 c.commit();

@@ -7,7 +7,9 @@ import jakarta.inject.Inject;
 import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @ApplicationScoped
 public class RewardRepository {
@@ -15,6 +17,20 @@ public class RewardRepository {
 
     public Connection openConnection() throws SQLException {
         return dataSource.getConnection();
+    }
+
+    public Map<String, Integer> baseRates(Connection c) throws SQLException {
+        Map<String, Integer> rates = new HashMap<>();
+        try (PreparedStatement ps = c.prepareStatement("SELECT category, multiplier FROM reward_base_rates");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                rates.put(rs.getString("category"), rs.getInt("multiplier"));
+            }
+        }
+        if (!rates.containsKey("OTHER")) {
+            throw new SQLException("Missing OTHER base reward rate");
+        }
+        return rates;
     }
 
     public void insertTransaction(Connection c, Transaction t) throws SQLException {
